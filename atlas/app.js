@@ -17,7 +17,7 @@ el('advanced').innerHTML=fields.map(([id,label,type])=>'<label><span>'+label+'</
 const systems=r=>r.catalogSystems||(['АО «Марка»','ЦФА','Michel','Scott','Yvert','Загорский','Соловьёв','Stanley Gibbons','Rusphil','Stampworld','StampWorld','Fischer','ИТЦ «Марка»','MOK','Colnect'].filter(x=>(r.catalogue||'').includes(x)));
 for(const key of ['country','topic','series','face','cancellation','conditionGroup','type'])opts(key,records.map(r=>r[key]));
 const albumLabel=r=>'Страница '+String(Number(r.id.slice(1,3))).padStart(2,'0');
-const batchLabel=r=>Number(r.id.slice(1,3))>=18?'Добавлено 09.11.2026':'Исходный каталог';
+const batchLabel=r=>{const n=Number(r.id.slice(1,3)); if(n>=34) return 'Добавлено 09.12.2026'; if(n>=18) return 'Добавлено 09.11.2026'; return 'Исходный каталог';};
 opts('albumPage',records.map(albumLabel));opts('batch',records.map(batchLabel));
 opts('oneYear',records.map(r=>r.year));opts('type',[...records.map(r=>r.type),'Отдельная марка','Блок','Пара','Сцепка']);opts('cancellation',['Гашёная','Негашёная','Гашение не установлено']);opts('catalogSystem',records.flatMap(systems));opts('ident',['Подтверждена','Требует уточнения']);opts('estimate',['Есть оценка','Без оценки']);
 opts('quoteKind',['Состоявшиеся сделки','Продажи отдельных марок и блоков','Продажи комплектов и лотов','Цены продавцов','Каталожные цены']);
