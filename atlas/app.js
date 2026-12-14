@@ -86,7 +86,7 @@ function compare(a,b){
 function card(r){
  const showPrices=['price','-price'].includes(v('sort'))||v('estimate')||v('quoteKind')||v('minPrice')||v('maxPrice');
  const tag=showPrices&&priced(r)?'<span class="priceTag">'+esc(price(r))+'</span>':'';
- return '<button class="card" data-id="'+esc(r.id)+'"><div class="tray"><img loading="lazy" decoding="async" src="'+esc(r.thumb||r.image)+'" alt="'+esc(r.title)+'">'+tag+'</div><small>'+esc([r.country,r.year].filter(Boolean).join(' · '))+'</small><h3>'+esc(r.title)+'</h3><span class="code">'+esc(r.id)+' · '+esc(r.face||'Номинал уточняется')+'</span></button>'}
+ return '<button class="card" data-id="'+esc(r.id)+'"><div class="tray"><img loading="lazy" decoding="async" src="'+esc(photoURL(r,r.thumb||r.image))+'" alt="'+esc(r.title)+'">'+tag+'</div><small>'+esc([r.country,r.year].filter(Boolean).join(' · '))+'</small><h3>'+esc(r.title)+'</h3><span class="code">'+esc(r.id)+' · '+esc(r.face||'Номинал уточняется')+'</span></button>'}
 const filterLabels={search:'Поиск',country:'Страна',topic:'Тематика',...Object.fromEntries(fields.map(([id,label])=>[id,label]))};
 function syncLocation(){
  const url=new URL(location.href);
@@ -147,7 +147,7 @@ function show(id){
  const r=records.find(x=>x.id===id);if(!r)return;selected=id;
  const rows=[['Страна / территория',r.country],['Серия',r.series],['Год выпуска',r.year],['Дата выпуска',r.issueDate],['Номинал',r.face],['Валюта',r.currency],['Тип объекта',r.type],['Марок в объекте',Number.isFinite(r.stampCount)?String(r.stampCount):''],['Тематика',r.topic],['Каталог и номер',r.catalogue],['Разновидность',r.variant],['Гашение',r.cancellation],['Состояние',r.condition],['Видимые дефекты',r.defects],['Идентификация',r.status],['Уверенность',r.confidence],['Поштучный ориентир',price(r)]];
  const para=(t)=>t?'<p>'+esc(t)+'</p>':'';
- el('detailbody').innerHTML='<div class="spread"><a class="plate" href="'+esc(r.image)+'" target="_blank" rel="noopener" aria-label="Открыть изображение целиком"><img src="'+esc(r.image)+'" alt="'+esc(r.title)+'"></a><div class="info"><div class="eyebrow">Экземпляр '+esc(r.id)+'</div><h2 id="detailtitle">'+esc(r.title)+'</h2><div class="detail-links"><button type="button" data-jump="detailPrices">Цены и сделки ↓</button><button type="button" data-jump="detailPassport">Паспорт ↓</button></div>'+para(r.description)+'<section class="story"><h3>История выпуска</h3>'+para(r.history)+'<p class="note"><b>Автор оформления</b> · '+esc(r.designer||'В доступных источниках не указан')+'</p></section><dl id="detailPassport">'+rows.map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v||'Не установлено')+'</dd>').join('')+'</dl>'+para(r.notes)+marketPanel(r)+(r.keywords?.length?'<p class="note">'+esc(r.keywords.join(' · '))+'</p>':'')+(r.sources?.length?'<p><b>Источники</b></p><ul>'+r.sources.map(s=>'<li>'+((/^https?:\/\//.test(s.url))?'<a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.title||s.url)+'</a>':esc(s.title||s))+'</li>').join('')+'</ul>':'')+'<p class="note">Атрибуция выполнена по фотографии. Подлинность требует отдельной экспертизы.</p></div></div>';
+ el('detailbody').innerHTML='<div class="spread"><a class="plate" href="'+esc(photoURL(r,r.image))+'" target="_blank" rel="noopener" aria-label="Открыть изображение целиком"><img src="'+esc(photoURL(r,r.image))+'" alt="'+esc(r.title)+'"></a><div class="info"><div class="eyebrow">Экземпляр '+esc(r.id)+'</div><h2 id="detailtitle">'+esc(r.title)+'</h2><div class="detail-links"><button type="button" data-jump="detailPrices">Цены и сделки ↓</button><button type="button" data-jump="detailPassport">Паспорт ↓</button></div>'+para(r.description)+'<section class="story"><h3>История выпуска</h3>'+para(r.history)+'<p class="note"><b>Автор оформления</b> · '+esc(r.designer||'В доступных источниках не указан')+'</p></section><dl id="detailPassport">'+rows.map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v||'Не установлено')+'</dd>').join('')+'</dl>'+para(r.notes)+marketPanel(r)+(r.keywords?.length?'<p class="note">'+esc(r.keywords.join(' · '))+'</p>':'')+(r.sources?.length?'<p><b>Источники</b></p><ul>'+r.sources.map(s=>'<li>'+((/^https?:\/\//.test(s.url))?'<a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.title||s.url)+'</a>':esc(s.title||s))+'</li>').join('')+'</ul>':'')+'<p class="note">Атрибуция выполнена по фотографии. Подлинность требует отдельной экспертизы.</p></div></div>';
  if(r.albumImage){const provenance=document.createElement('p');provenance.className='note';provenance.innerHTML='<a href="'+esc(r.albumImage)+'" target="_blank" rel="noopener">Исходная фотография · '+esc(albumLabel(r))+' ↗</a>'+(r.source?'<br>'+esc(r.source):'');el('detailbody').querySelector('.info').append(provenance);}
  el('detailbody').querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>el(b.dataset.jump).scrollIntoView({block:'start'}));
  const ix=matching.findIndex(x=>x.id===id);el('prev').disabled=ix<1;el('next').disabled=ix<0||ix===matching.length-1;
@@ -190,12 +190,14 @@ el('basisBreakdown').onclick=el('shortcuts').onclick=e=>{
 };
 el('activeFilters').onclick=e=>{const b=e.target.closest('[data-reset]');if(b){const c=el(b.dataset.reset);c.value='';c.dispatchEvent(new Event('input'))}};
 const hero=window.COVER_IDS?.map(id=>records.find(r=>r.id===id)).filter(Boolean)||records.slice(0,2);
-el('specimens').innerHTML=hero.map(r=>'<img src="'+esc(r.thumb||r.image)+'" alt="">').join('');
+el('specimens').innerHTML=hero.map(r=>'<img src="'+esc(photoURL(r,r.thumb||r.image))+'" alt="">').join('');
 el('intro').textContent='От сипухи на советской десятикопеечной марке до венгерского Ford Model T. Листайте альбом или выберите страну на карте.';
 const saved=new URLSearchParams(location.search);
-const added=records.filter(r=>Number(r.id.slice(1,3))>=18);
-if(added.length){el('updateCount').textContent='16 новых страниц · '+added.length+' новых карточек';el('showNew').onclick=()=>{for(const id of allIds)el(id).value='';el('batch').value='Добавлено 09.11.2026';page=1;draw();el('collection').scrollIntoView();};}
+const added=records.filter(r=>Number(r.id.slice(1,3))===34);
+if(added.length){el('updateCount').textContent='Страница 34 · '+added.length+' карточек';el('showNew').onclick=()=>{for(const id of allIds)el(id).value='';el('albumPage').value='Страница 34';page=1;draw();el('collection').scrollIntoView();};}
 for(const id of [...allIds,'sort'])if(saved.has(id))el(id).value=saved.get(id);
 page=Math.max(1,parseInt(saved.get('page'),10)||1);
 draw();
 if(/^#P\d{2}-\d{2}$/.test(location.hash))show(location.hash.slice(1));
+
+function photoURL(r,path){return r.id.startsWith("P34-") ? path+"?v=20261214" : path}
