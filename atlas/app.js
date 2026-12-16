@@ -17,7 +17,23 @@ el('advanced').innerHTML=fields.map(([id,label,type])=>'<label><span>'+label+'</
 const systems=r=>r.catalogSystems||(['АО «Марка»','ЦФА','Michel','Scott','Yvert','Загорский','Соловьёв','Stanley Gibbons','Rusphil','Stampworld','StampWorld','Fischer','ИТЦ «Марка»','MOK','Colnect'].filter(x=>(r.catalogue||'').includes(x)));
 for(const key of ['country','topic','series','face','cancellation','conditionGroup','type'])opts(key,records.map(r=>r[key]));
 const albumLabel=r=>'Страница '+String(Number(r.id.slice(1,3))).padStart(2,'0');
-const batchLabel=r=>{const n=Number(r.id.slice(1,3)); if(n===35) return 'Добавлено 16.12.2026'; if(n>=34) return 'Добавлено 09.12.2026'; if(n>=18) return 'Добавлено 09.11.2026'; return 'Исходный каталог';};
+const dateRu=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||"")?s.split("-").reverse().join("."):(s||"");
+// The original register predates the batch field. Its first publication was 3 November.
+const batchDate=r=>r.batch||'2026-11-03';
+const batchLabel=r=>r.batch?'Добавлено '+dateRu(r.batch):'Исходный каталог';
+const arrivals=new Map();
+for(const r of records){
+ const date=batchDate(r);
+ if(!arrivals.has(date))arrivals.set(date,{date,label:batchLabel(r),count:0});
+ if(r.postalObject!==false)arrivals.get(date).count+=r.stampCount??1;
+}
+const plurals=new Intl.PluralRules('ru');
+const stampWord=n=>({one:'марка',few:'марки',many:'марок'})[plurals.select(n)]||'марок';
+const batches=[...arrivals.values()].sort((a,b)=>a.date.localeCompare(b.date));
+el('arrivals').innerHTML=batches.map(({date,label,count},i)=>{
+ const href='?'+new URLSearchParams({batch:label})+'#collection';
+ return '<a href="'+esc(href)+'" data-arrival="'+esc(label)+'"><b>№ '+(i+1)+'</b><time datetime="'+esc(date)+'">'+esc(dateRu(date))+'</time><span>'+count+' '+stampWord(count)+'</span></a>';
+}).reverse().join('');
 opts('albumPage',records.map(albumLabel));opts('batch',records.map(batchLabel));
 opts('oneYear',records.map(r=>r.year));opts('type',[...records.map(r=>r.type),'Отдельная марка','Блок','Пара','Сцепка']);opts('cancellation',['Гашёная','Негашёная','Гашение не установлено']);opts('catalogSystem',records.flatMap(systems));opts('ident',['Подтверждена','Требует уточнения']);opts('estimate',['Есть оценка','Без оценки']);
 opts('quoteKind',['Состоявшиеся сделки','Продажи отдельных марок и блоков','Продажи комплектов и лотов','Цены продавцов','Каталожные цены']);
@@ -101,14 +117,17 @@ function draw(){
  matching=updateResultsAndCounts().sort(compare);const pages=Math.max(1,Math.ceil(matching.length/size));page=Math.min(page,pages);
  el('grid').innerHTML=matching.slice((page-1)*size,page*size).map(card).join('')||'<p class="empty">По этим условиям ничего не найдено. Измените или сбросьте фильтры.</p>';
  el('activeFilters').innerHTML=allIds.filter(i=>v(i)).map(i=>'<button type="button" data-reset="'+esc(i)+'" aria-label="Снять фильтр '+esc(filterLabels[i])+'">'+esc(filterLabels[i])+' · '+esc(v(i))+' ×</button>').join('');
+ for(const link of el('arrivals').children){
+  if(link.dataset.arrival===v('batch'))link.setAttribute('aria-current','true');
+  else link.removeAttribute('aria-current');
+ }
  syncLocation();
- el('count').textContent='Найдено '+matching.length+' из '+records.length;el('clear').hidden=!allIds.some(i=>v(i));
+ el('count').textContent='Карточек найдено '+matching.length+' из '+records.length;el('clear').hidden=!allIds.some(i=>v(i));
  el('pager').innerHTML=pages>1?'<button data-shift="-1" '+(page===1?'disabled':'')+'>← Назад</button><span>'+page+' / '+pages+'</span><button data-shift="1" '+(page===pages?'disabled':'')+'>Далее →</button>':'';
 }
 const quoteUnits={single:'1 марка',block:'1 блок',set:'серия / комплект',lot:'составной лот',pair:'пара',sheet:'лист'};
 const quoteNames={catalogue:'Каталог',asking:'Цена продавца',sold:'Итог торгов'};
 const qAmount=q=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:3}).format(q.amount)+' '+(q.currency==='RUB'?'₽':q.currency);
-const dateRu=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'')?s.split('-').reverse().join('.'):(s||'');
 function priceDate(q){
  if(q.kind==='sold')return q.date?'Торги '+dateRu(q.date):'Дата торгов не установлена';
  const checked=q.checked?'Проверено '+dateRu(q.checked):'';
@@ -193,8 +212,6 @@ const hero=window.COVER_IDS?.map(id=>records.find(r=>r.id===id)).filter(Boolean)
 el('specimens').innerHTML=hero.map(r=>'<img src="'+esc(photoURL(r,r.thumb||r.image))+'" alt="">').join('');
 el('intro').textContent='От сипухи на советской десятикопеечной марке до венгерского Ford Model T. Листайте альбом или выберите страну на карте.';
 const saved=new URLSearchParams(location.search);
-const added=records.filter(r=>Number(r.id.slice(1,3))===35);
-if(added.length){el('updateCount').textContent='Страница 35 · '+added.length+' карточек';el('showNew').onclick=()=>{for(const id of allIds)el(id).value='';el('albumPage').value='Страница 35';page=1;draw();el('collection').scrollIntoView();};}
 for(const id of [...allIds,'sort'])if(saved.has(id))el(id).value=saved.get(id);
 page=Math.max(1,parseInt(saved.get('page'),10)||1);
 draw();
