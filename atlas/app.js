@@ -17,7 +17,7 @@ el('advanced').innerHTML=fields.map(([id,label,type])=>'<label><span>'+label+'</
 const systems=r=>r.catalogSystems||(['АО «Марка»','ЦФА','Michel','Scott','Yvert','Загорский','Соловьёв','Stanley Gibbons','Rusphil','Stampworld','StampWorld','Fischer','ИТЦ «Марка»','MOK','Colnect'].filter(x=>(r.catalogue||'').includes(x)));
 for(const key of ['country','topic','series','face','cancellation','conditionGroup','type'])opts(key,records.map(r=>r[key]));
 const albumLabel=r=>'Страница '+String(Number(r.id.slice(1,3))).padStart(2,'0');
-const batchLabel=r=>{const n=Number(r.id.slice(1,3)); if(n>=34) return 'Добавлено 09.12.2026'; if(n>=18) return 'Добавлено 09.11.2026'; return 'Исходный каталог';};
+const batchLabel=r=>{const n=Number(r.id.slice(1,3)); if(n===35) return 'Добавлено 16.12.2026'; if(n>=34) return 'Добавлено 09.12.2026'; if(n>=18) return 'Добавлено 09.11.2026'; return 'Исходный каталог';};
 opts('albumPage',records.map(albumLabel));opts('batch',records.map(batchLabel));
 opts('oneYear',records.map(r=>r.year));opts('type',[...records.map(r=>r.type),'Отдельная марка','Блок','Пара','Сцепка']);opts('cancellation',['Гашёная','Негашёная','Гашение не установлено']);opts('catalogSystem',records.flatMap(systems));opts('ident',['Подтверждена','Требует уточнения']);opts('estimate',['Есть оценка','Без оценки']);
 opts('quoteKind',['Состоявшиеся сделки','Продажи отдельных марок и блоков','Продажи комплектов и лотов','Цены продавцов','Каталожные цены']);
@@ -193,8 +193,8 @@ const hero=window.COVER_IDS?.map(id=>records.find(r=>r.id===id)).filter(Boolean)
 el('specimens').innerHTML=hero.map(r=>'<img src="'+esc(photoURL(r,r.thumb||r.image))+'" alt="">').join('');
 el('intro').textContent='От сипухи на советской десятикопеечной марке до венгерского Ford Model T. Листайте альбом или выберите страну на карте.';
 const saved=new URLSearchParams(location.search);
-const added=records.filter(r=>Number(r.id.slice(1,3))===34);
-if(added.length){el('updateCount').textContent='Страница 34 · '+added.length+' карточек';el('showNew').onclick=()=>{for(const id of allIds)el(id).value='';el('albumPage').value='Страница 34';page=1;draw();el('collection').scrollIntoView();};}
+const added=records.filter(r=>Number(r.id.slice(1,3))===35);
+if(added.length){el('updateCount').textContent='Страница 35 · '+added.length+' карточек';el('showNew').onclick=()=>{for(const id of allIds)el(id).value='';el('albumPage').value='Страница 35';page=1;draw();el('collection').scrollIntoView();};}
 for(const id of [...allIds,'sort'])if(saved.has(id))el(id).value=saved.get(id);
 page=Math.max(1,parseInt(saved.get('page'),10)||1);
 draw();
